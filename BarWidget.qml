@@ -184,6 +184,7 @@ Panel {
                                 profile: root.editorProfile
                                 hotspot: root.editorMode === "hotspot"
                                 busy: root.busy
+                                saving: root.acting
                                 onCanceled: root.closeEditor()
                                 onSubmitted: payload => root.backend.start(root.editorMode === "hotspot" ? "hotspot-start" : "profile-save", "", payload)
                             }

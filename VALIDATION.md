@@ -74,3 +74,8 @@ Date: 2026-12-07. Target: Omarchy 4.6.0-1, libnm 1.58.
 Hotspot activation was not tested on the live adapter because it interrupts the current Wi-Fi connection.
 The current SIM profile and radio state remain unchanged.
 The tests removed all disposable connections.
+
+Qt 6 `qmllint` exits 0 for all three QML files, with warnings for dynamic Omarchy properties.
+The installed service returns hotspot availability and the existing Nippon SIM profile without errors.
+The duplicate `galza.wwan` plugin is disabled. Omacell, Network, and Cellmate remain on the bar.
+The installed clone is version 1.1.0. The source is pushed to the configured repository.

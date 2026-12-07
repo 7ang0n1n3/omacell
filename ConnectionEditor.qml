@@ -10,6 +10,7 @@ Column {
     property var profile: ({})
     property bool hotspot: false
     property bool busy: false
+    property bool saving: false
     signal submitted(var payload)
     signal canceled()
     spacing: Style.space(10)
@@ -31,7 +32,7 @@ Column {
         text: root.hotspot ? (root.profile.ssid || "Omacell") : (root.profile.name || "")
         placeholderText: root.hotspot ? "Wi-Fi name" : "Connection name"
         maximumLength: root.hotspot ? 32 : 80
-        enabled: !root.busy
+        enabled: !root.saving
     }
     TextField {
         id: apn
@@ -40,7 +41,7 @@ Column {
         text: root.profile.apn || ""
         placeholderText: "APN (for example, m-air.jp)"
         maximumLength: 100
-        enabled: !root.busy
+        enabled: !root.saving
     }
     TextField {
         id: username
@@ -49,7 +50,7 @@ Column {
         text: root.profile.username || ""
         placeholderText: "Username (optional)"
         maximumLength: 128
-        enabled: !root.busy
+        enabled: !root.saving
     }
     TextField {
         id: secret
@@ -57,7 +58,7 @@ Column {
         password: true
         placeholderText: root.hotspot ? "Wi-Fi password (8–63 ASCII characters)" : "Password (blank keeps the saved password)"
         maximumLength: root.hotspot ? 63 : 256
-        enabled: !root.busy
+        enabled: !root.saving
     }
     Dropdown {
         id: auth
@@ -67,7 +68,7 @@ Column {
         value: root.profile.auth || "auto"
         options: [{value:"auto",label:"Automatic"}, {value:"chap",label:"CHAP"}, {value:"pap",label:"PAP"}, {value:"pap-chap",label:"PAP or CHAP"}, {value:"none",label:"None"}, {value:"unchanged",label:"Keep existing method"}]
         onChanged: value => auth.value = value
-        enabled: !root.busy
+        enabled: !root.saving
     }
     Dropdown {
         id: metered
@@ -77,7 +78,7 @@ Column {
         value: root.profile.metered || "yes"
         options: [{value:"yes",label:"Yes"}, {value:"no",label:"No"}, {value:"default",label:"Automatic"}]
         onChanged: value => metered.value = value
-        enabled: !root.busy
+        enabled: !root.saving
     }
     Toggle {
         id: automatic
@@ -86,7 +87,7 @@ Column {
         label: "Connect automatically"
         checked: root.profile.autoconnect || false
         onClicked: checked = !checked
-        enabled: !root.busy
+        enabled: !root.saving
     }
     Text {
         width: parent.width
@@ -100,7 +101,7 @@ Column {
     }
     RowLayout {
         width: parent.width
-        Button { text: "Cancel"; focusable: true; enabled: !root.busy; onClicked: root.canceled() }
+        Button { text: "Cancel"; focusable: true; enabled: !root.saving; onClicked: root.canceled() }
         Button {
             text: root.hotspot ? "Start hotspot" : "Save"
             focusable: true

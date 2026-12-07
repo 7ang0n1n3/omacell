@@ -44,6 +44,7 @@ Item {
         onExited: function(code) {
             var completed = root.operation;
             var success = false;
+            var loadedProfile = null;
             root.inputData = "";
             var wasStatus = root.operation === "status";
             try {
@@ -54,7 +55,7 @@ Item {
                 } else {
                     var result = JSON.parse(output.text);
                     if (code !== 0 || !result.ok) throw new Error(result.error || "The mobile data action failed.");
-                    if (completed === "profile-get") root.profileLoaded(result.profile);
+                    if (completed === "profile-get") loadedProfile = result.profile;
                 }
                 success = true;
             } catch (error) {
@@ -62,6 +63,7 @@ Item {
                 if (wasStatus) { var failed = Model.empty(); failed.phase = "error"; root.statusData = failed; }
             }
             root.operation = "";
+            if (loadedProfile) root.profileLoaded(loadedProfile);
             root.operationFinished(completed, success);
             if (!wasStatus || root.pendingRefresh) {
                 root.pendingRefresh = false;
