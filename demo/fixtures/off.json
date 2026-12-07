@@ -1,0 +1,31 @@
+{
+  "phase": "off",
+  "error": "",
+  "present": true,
+  "radio": false,
+  "hardware": true,
+  "connected": false,
+  "profiles": [
+    {
+      "uuid": "11111111-2222-3333-4444-555555555555",
+      "name": "Demo SIM"
+    }
+  ],
+  "uuid": "11111111-2222-3333-4444-555555555555",
+  "signal": 76,
+  "signalRecent": true,
+  "carrier": "Example Mobile",
+  "connection": "Demo SIM",
+  "technology": "LTE",
+  "apn": "demo.example",
+  "address": "192.0.2.2/30",
+  "dns": "192.0.2.53",
+  "metered": "yes",
+  "preferred": false,
+  "model": "Demo LTE modem",
+  "slot": "1",
+  "gps": "enabled",
+  "registration": "home",
+  "rx": 12345678,
+  "tx": 1234567
+}

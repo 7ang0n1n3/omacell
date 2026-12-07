@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.7ang0n1n3.cellular",
+  "name": "Cellular",
+  "version": "0.1.0",
+  "author": "tangonine",
+  "license": "MIT",
+  "description": "Control mobile data and inspect modem, SIM, and GPS status",
+  "kinds": [
+    "bar-widget",
+    "service"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "Cellular",
+    "description": "Control mobile data and inspect modem, SIM, and GPS status",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {},
+    "schema": []
+  }
+}
