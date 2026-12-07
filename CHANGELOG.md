@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-07
+
+Fix empty space after canceling a connection or hotspot form.
+
 ## 1.1.0 - 2026-12-07
 
 - Add, edit, and delete mobile profiles from the panel.

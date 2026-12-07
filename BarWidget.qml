@@ -179,6 +179,8 @@ Panel {
                         id: editor
                         width: parent.width
                         active: root.editorMode !== ""
+                        visible: active
+                        height: active && item ? item.implicitHeight : 0
                         sourceComponent: Component {
                             ConnectionEditor {
                                 profile: root.editorProfile

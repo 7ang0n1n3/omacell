@@ -14,8 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--editor", choices=("profile", "hotspot"))
+    parser.add_argument("--cancel-editor", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "preview.png")
     args = parser.parse_args()
+    if args.cancel_editor and not args.editor:
+        parser.error("--cancel-editor requires --editor")
     monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]))
     if not monitors or not any(m["dpmsStatus"] for m in monitors):
         raise RuntimeError("Turn on a display before the preview.")
@@ -42,6 +45,10 @@ def main():
         onTriggered: {
             if (!root.opened) { root.open(); return; }
             if (popup.morph < 0.999 || popup.drawnHeight < 100) return;
+            if (CANCEL_EDITOR && root.editorMode !== "") {
+                editor.item.canceled();
+                return;
+            }
             root.previewCaptured = true;
             // The parent frame supplies the actual popup background and border.
             keys.parent.parent.grabToImage(function(result) {
@@ -50,7 +57,7 @@ def main():
             });
         }
     }
-""".replace("OUTPUT_PATH", json.dumps(str(output)))
+""".replace("OUTPUT_PATH", json.dumps(str(output))).replace("CANCEL_EDITOR", "true" if args.cancel_editor else "false")
         end = text.rfind("}")
         widget.write_text(text[:end] + timer + text[end:])
         subprocess.run(["omarchy", "agent", "look", "plugin", str(folder), "--out", str(Path(work) / "bar.png")], check=True, timeout=40)

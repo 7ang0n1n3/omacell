@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.7ang0n1n3.omacell",
   "name": "Omacell",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "7ang0n1n3",
   "license": "MIT",
   "description": "Control mobile data, edit APN connections, share Wi-Fi, and view modem and GPS status.",

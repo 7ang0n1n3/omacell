@@ -79,3 +79,10 @@ Qt 6 `qmllint` exits 0 for all three QML files, with warnings for dynamic Omarch
 The installed service returns hotspot availability and the existing Nippon SIM profile without errors.
 The duplicate `galza.wwan` plugin is disabled. Omacell, Network, and Cellmate remain on the bar.
 The installed clone is version 1.1.0. The source is pushed to the configured repository.
+
+## Version 1.1.1
+
+The preview exercises the profile form Cancel signal before it captures the main panel.
+The panel returns to its original height with no empty editor space.
+Run `python3 demo/screenshot.py --editor profile --cancel-editor --out /tmp/omacell-cancel.png` to repeat this test.
+All 27 Python tests, JavaScript tests, and manifest validation pass.
