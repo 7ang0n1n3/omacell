@@ -49,7 +49,7 @@ The test suite and both manifest validators passed after the release metadata ch
 
 The public repository is https://github.tangonine.net/OMARCHY/omacell.
 Release tags and marketplace approval remain pending.
-The repository includes a GitHub Actions workflow. CI support on the new host is not yet tested.
+Automated repository workflows are disabled. Run `./tests/run` locally.
 Vertical and multi-monitor interaction tests remain outside the recorded visual scope.
 
 ## Project rename
