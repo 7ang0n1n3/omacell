@@ -60,3 +60,17 @@ The helper is `omacell.py`, and the Python tests are in `tests/test_omacell.py`.
 The initial release version remains 1.0.0.
 The renamed test suite and official manifest validation passed.
 The preview was regenerated from fictional data with the Omacell title.
+
+## Version 1.1.0
+
+Date: 2026-12-07. Target: Omarchy 4.6.0-1, libnm 1.58.
+
+- `./tests/run` passes 27 Python tests, JavaScript tests, and both manifest validators.
+- A disposable GSM profile passed live create, read, edit, and delete tests.
+- A blank password preserved the disposable profile password. The profile stayed inactive.
+- Simulated hotspot tests cover confirmation, password rules, mobile prerequisites, ownership, and WPA profile construction.
+- The supported preview tool renders the main panel, profile editor, and hotspot form with fictional data.
+
+Hotspot activation was not tested on the live adapter because it interrupts the current Wi-Fi connection.
+The current SIM profile and radio state remain unchanged.
+The tests removed all disposable connections.

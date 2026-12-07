@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Capture fictional UI through Omarchy's supported plugin preview tool."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--editor", choices=("profile", "hotspot"))
+    parser.add_argument("--out", type=Path, default=ROOT / "preview.png")
+    args = parser.parse_args()
     monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]))
     if not monitors or not any(m["dpmsStatus"] for m in monitors):
         raise RuntimeError("Turn on a display before the preview.")
@@ -25,6 +30,8 @@ def main():
         widget = folder / "BarWidget.qml"
         text = widget.read_text().replace('property string previewJson: ""',
             'property string previewJson: ' + json.dumps(json.dumps(fixture)))
+        if args.editor:
+            text = text.replace('property string editorMode: ""', 'property string editorMode: ' + json.dumps(args.editor))
         output = Path(work) / "panel.png"
         timer = """
     property bool previewCaptured: false
@@ -49,8 +56,8 @@ def main():
         subprocess.run(["omarchy", "agent", "look", "plugin", str(folder), "--out", str(Path(work) / "bar.png")], check=True, timeout=40)
         if not output.is_file():
             raise RuntimeError("The popup preview did not render.")
-        shutil.copy2(output, ROOT / "preview.png")
-        print("Captured fictional UI:", ROOT / "preview.png")
+        shutil.copy2(output, args.out)
+        print("Captured fictional UI:", args.out)
 
 
 if __name__ == "__main__":

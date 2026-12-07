@@ -13,25 +13,38 @@ Item {
     property bool pendingRefresh: false
     readonly property bool busy: proc.running
     readonly property string helper: decodeURIComponent(Qt.resolvedUrl("omacell.py").toString().replace(/^file:\/\//, ""))
+    signal profileLoaded(var profile)
+    signal operationFinished(string name, bool success)
+    property string inputData: ""
     function refresh() {
         if (busy) { pendingRefresh = true; return; }
         start("status", "");
     }
-    function start(name, uuid) {
+    function start(name, uuid, payload) {
         if (busy) return false;
-        if (["status", "radio-on", "radio-off", "connect", "disconnect"].indexOf(name) < 0) return false;
+        if (["status", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"].indexOf(name) < 0) return false;
         operation = name;
         if (name !== "status") lastError = "";
         proc.command = ["timeout", "55", "python3", helper, name];
         if (uuid) proc.command = proc.command.concat([uuid]);
+        inputData = payload ? JSON.stringify(payload) : "";
+        proc.stdinEnabled = inputData !== "";
         proc.running = true;
         return true;
     }
     Process {
         id: proc
+        onStarted: {
+            if (root.inputData) write(root.inputData);
+            root.inputData = "";
+            stdinEnabled = false;
+        }
         stdout: StdioCollector { id: output; waitForEnd: true }
         stderr: StdioCollector { waitForEnd: true }
         onExited: function(code) {
+            var completed = root.operation;
+            var success = false;
+            root.inputData = "";
             var wasStatus = root.operation === "status";
             try {
                 if (code === 124) throw new Error("The cellular command timed out.");
@@ -41,12 +54,15 @@ Item {
                 } else {
                     var result = JSON.parse(output.text);
                     if (code !== 0 || !result.ok) throw new Error(result.error || "The mobile data action failed.");
+                    if (completed === "profile-get") root.profileLoaded(result.profile);
                 }
+                success = true;
             } catch (error) {
                 root.lastError = String(error.message || error).slice(0, 360);
                 if (wasStatus) { var failed = Model.empty(); failed.phase = "error"; root.statusData = failed; }
             }
             root.operation = "";
+            root.operationFinished(completed, success);
             if (!wasStatus || root.pendingRefresh) {
                 root.pendingRefresh = false;
                 Qt.callLater(root.refresh);

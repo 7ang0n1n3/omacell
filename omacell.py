@@ -208,20 +208,38 @@ def action(name, uuid=""):
 
 
 def main():
+    import network
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("status", "radio-on", "radio-off", "connect", "disconnect"))
+    parser.add_argument("command", choices=("status", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"))
     parser.add_argument("uuid", nargs="?", default="")
     args = parser.parse_args()
     try:
         if args.command == "status":
             result = snapshot()
+            result["hotspot"] = network.hotspot_status()
+        elif args.command in ("profile-save", "hotspot-start"):
+            raw = sys.stdin.read(8193)
+            if len(raw) > 8192:
+                raise network.NetworkError("The form data is too long.")
+            data = json.loads(raw)
+            result = {"ok": True, **(network.profile_save(data) if args.command == "profile-save" else (network.hotspot_start(data) or {}))}
+        elif args.command == "profile-get":
+            result = {"ok": True, "profile": network.profile_get(args.uuid)}
+        elif args.command == "profile-delete":
+            network.profile_delete(args.uuid)
+            result = {"ok": True}
+        elif args.command == "hotspot-stop":
+            network.hotspot_stop()
+            result = {"ok": True}
         else:
             action(args.command, args.uuid)
             result = {"ok": True}
+    except network.NetworkError as error:
+        result = {"ok": False, "error": str(error), "phase": "error"}
     except Failure as error:
         result = {"ok": False, "error": str(error), "phase": error.kind}
     except Exception:
-        result = {"ok": False, "error": "The modem returned an unexpected response.", "phase": "error"}
+        result = {"ok": False, "error": "The action failed. Check NetworkManager permissions and the supplied connection details.", "phase": "error"}
     print(json.dumps(result, ensure_ascii=True))
     return 1 if result.get("ok") is False else 0
 

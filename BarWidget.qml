@@ -23,8 +23,27 @@ Panel {
         : ((backend ? backend.lastError : "") || statusData.error || "")
     readonly property color foreground: Commons.Color.popups.text
     readonly property color dim: Qt.darker(foreground, 1.5)
+    property var editorProfile: ({})
+    property string editorMode: ""
+    property var deleteProfile: null
+    function closeEditor() {
+        if (editor.item) editor.item.clearSecret();
+        editorMode = "";
+        keys.forceActiveFocus();
+    }
+    Connections {
+        target: root.backend
+        function onProfileLoaded(profile) {
+            if (!root.opened) return;
+            root.editorProfile = profile;
+            root.editorMode = "profile";
+        }
+        function onOperationFinished(name, success) {
+            if (success && (name === "profile-save" || name === "hotspot-start")) root.closeEditor();
+        }
+    }
     property int cursor: 0
-    readonly property int actionCount: 2 + statusData.profiles.length
+    readonly property int actionCount: 4 + statusData.profiles.length * 3
     readonly property string statusText: acting ? strings.t("working") : strings.t("state." + statusData.phase)
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
@@ -42,9 +61,34 @@ Panel {
     function activate() {
         if (cursor === 0) toggleRadio();
         else if (cursor === 1) refresh();
-        else if (statusData.profiles[cursor - 2]) useProfile(statusData.profiles[cursor - 2]);
+        else if (cursor === 2) { editorProfile = ({}); editorMode = "profile"; }
+        else if (cursor === 3) hotspotAction();
+        else {
+            var profile = statusData.profiles[Math.floor((cursor - 4) / 3)];
+            if (!profile || busy || previewJson) return;
+            var action = (cursor - 4) % 3;
+            if (action === 0) useProfile(profile);
+            else if (action === 1) backend.start("profile-get", profile.uuid);
+            else requestDelete(profile);
+        }
     }
-    onOpenedChanged: if (opened) { cursor = 0; refresh(); }
+    function hotspotAction() {
+        if (busy || previewJson) return;
+        var hotspot = statusData.hotspot || {};
+        if (hotspot.active) backend.start("hotspot-stop", "");
+        else if (hotspot.available && statusData.connected) {
+            editorProfile = {ssid: hotspot.ssid || "Omacell"}; editorMode = "hotspot";
+        }
+    }
+    function requestDelete(profile) {
+        deleteProfile = profile;
+        deletion.selectedIndex = 0;
+        deletion.forceActiveFocus();
+    }
+    onOpenedChanged: {
+        if (opened) { cursor = 0; refresh(); }
+        else { closeEditor(); deleteProfile = null; }
+    }
     onActionCountChanged: cursor = Math.min(cursor, actionCount - 1)
     BarIconButton {
         id: button
@@ -71,6 +115,7 @@ Panel {
         PanelKeyCatcher {
             id: keys
             anchors.fill: parent
+            blocked: root.editorMode !== "" || root.deleteProfile !== null
             onCloseRequested: root.close()
             onTabRequested: function(direction) { root.cursor = (root.cursor + direction + root.actionCount) % root.actionCount; }
             onMoveRequested: function(dx, dy) { root.cursor = (root.cursor + (dy || dx) + root.actionCount) % root.actionCount; }
@@ -108,7 +153,7 @@ Panel {
                             ToggleSwitch {
                                 checked: root.statusData.radio
                                 busy: root.busy
-                                interactive: root.statusData.hardware && !root.previewJson
+                                interactive: root.statusData.hardware && !root.previewJson && root.editorMode === "" && root.deleteProfile === null
                                 hasCursor: root.cursor === 0
                                 foreground: root.foreground
                                 onToggled: root.toggleRadio()
@@ -130,6 +175,24 @@ Panel {
                         font.pixelSize: Style.font.bodySmall
                         wrapMode: Text.Wrap
                     }
+                    Loader {
+                        id: editor
+                        width: parent.width
+                        active: root.editorMode !== ""
+                        sourceComponent: Component {
+                            ConnectionEditor {
+                                profile: root.editorProfile
+                                hotspot: root.editorMode === "hotspot"
+                                busy: root.busy
+                                onCanceled: root.closeEditor()
+                                onSubmitted: payload => root.backend.start(root.editorMode === "hotspot" ? "hotspot-start" : "profile-save", "", payload)
+                            }
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        visible: root.editorMode === ""
+                        spacing: Style.space(12)
                     RowLayout {
                         width: parent.width
                         Text {
@@ -151,21 +214,51 @@ Panel {
                             onHovered: function(on) { if (on) root.cursor = 1; }
                         }
                     }
+                    RowLayout {
+                        width: parent.width
+                        Button {
+                            text: "Add connection"
+                            hasCursor: root.cursor === 2
+                            enabled: !root.busy && !root.previewJson
+                            onClicked: { root.editorProfile = ({}); root.editorMode = "profile"; }
+                        }
+                        Button {
+                            text: (root.statusData.hotspot || {}).active ? "Stop hotspot" : "Wi-Fi hotspot"
+                            hasCursor: root.cursor === 3
+                            enabled: !root.busy && !root.previewJson && ((root.statusData.hotspot || {}).active || ((root.statusData.hotspot || {}).available && root.statusData.connected))
+                            onClicked: root.hotspotAction()
+                        }
+                    }
                     Repeater {
                         model: root.statusData.profiles
-                        delegate: Button {
+                        delegate: RowLayout {
+                            id: profileRow
                             required property var modelData
                             required property int index
                             width: bodyColumn.width
-                            text: Model.safeText(modelData.name) + "  ·  " + strings.t(root.statusData.connected && root.statusData.uuid === modelData.uuid ? "disconnect" : "connect")
-                            leftAlign: true
-                            bordered: true
-                            selected: root.statusData.connected && root.statusData.uuid === modelData.uuid
-                            hasCursor: root.cursor === index + 2
-                            foreground: root.foreground
-                            enabled: !root.busy && root.statusData.radio && root.statusData.hardware && root.statusData.present && root.statusData.phase !== "locked"
-                            onClicked: root.useProfile(modelData)
-                            onHovered: function(on) { if (on) root.cursor = index + 2; }
+                            Button {
+                                Layout.fillWidth: true
+                                text: Model.safeText(profileRow.modelData.name) + " · " + strings.t(root.statusData.connected && root.statusData.uuid === profileRow.modelData.uuid ? "disconnect" : "connect")
+                                leftAlign: true
+                                bordered: true
+                                selected: root.statusData.connected && root.statusData.uuid === profileRow.modelData.uuid
+                                hasCursor: root.cursor === profileRow.index * 3 + 4
+                                foreground: root.foreground
+                                enabled: !root.busy && root.statusData.radio && root.statusData.hardware && root.statusData.present && root.statusData.phase !== "locked"
+                                onClicked: root.useProfile(profileRow.modelData)
+                            }
+                            Button {
+                                text: "Edit"
+                                hasCursor: root.cursor === profileRow.index * 3 + 5
+                                enabled: !root.busy && !root.previewJson
+                                onClicked: root.backend.start("profile-get", profileRow.modelData.uuid)
+                            }
+                            Button {
+                                text: "Delete"
+                                hasCursor: root.cursor === profileRow.index * 3 + 6
+                                enabled: !root.busy && !root.previewJson
+                                onClicked: root.requestDelete(profileRow.modelData)
+                            }
                         }
                     }
                     Text {
@@ -181,6 +274,7 @@ Panel {
                     PanelSeparator { foreground: root.foreground }
                     Repeater {
                         model: [
+                            ["Wi-Fi hotspot", (root.statusData.hotspot || {}).active ? "Sharing · " + root.statusData.hotspot.ssid : ((root.statusData.hotspot || {}).error || "Off")],
                             [strings.t("carrier"), root.statusData.carrier || "--"],
                             [strings.t("signal"), typeof root.statusData.signal === "number" ? Commons.I18n.formatNumber(root.statusData.signal) + "%" + (root.statusData.signalRecent ? "" : " · " + strings.t("lastReported")) : "--"],
                             [strings.t("registration"), root.statusData.registration || "--"],
@@ -226,6 +320,24 @@ Panel {
                         font.family: Style.font.family
                         font.pixelSize: Style.font.caption
                         wrapMode: Text.Wrap
+                    }
+                    }
+                }
+            }
+            ConfirmDialog {
+                id: deletion
+                anchors.fill: parent
+                opened: root.deleteProfile !== null
+                message: "Delete “" + (root.deleteProfile ? root.deleteProfile.name : "") + "”? This removes the saved connection. If it is active, mobile data will disconnect."
+                confirmText: "Delete"
+                selectedIndex: 0
+                Keys.onPressed: event => { event.accepted = handleKey(event); }
+                onCanceled: { root.deleteProfile = null; keys.forceActiveFocus(); }
+                onConfirmed: {
+                    if (!root.busy && root.deleteProfile && !root.previewJson) {
+                        root.backend.start("profile-delete", root.deleteProfile.uuid);
+                        root.deleteProfile = null;
+                        keys.forceActiveFocus();
                     }
                 }
             }

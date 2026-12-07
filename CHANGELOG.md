@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - 2026-12-07
+
+- Add, edit, and delete mobile profiles from the panel.
+- Set APN, authentication, credentials, metering, and automatic connection.
+- Start and stop a protected Wi-Fi hotspot.
+- Ask before profile deletion or Wi-Fi sharing starts.
+- Send new passwords through standard input and D-Bus.
+
+This release requires python-gobject and libnm.
+
 ## 1.0.0 - 2026-12-07
 
 The initial release uses the name Omacell and plugin ID `io.github.7ang0n1n3.omacell`.

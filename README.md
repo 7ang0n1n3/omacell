@@ -10,6 +10,8 @@ Its panel uses the same controls as the Network panel.
 - Click the bar icon to open the panel.
 - Use the switch to turn the cellular radio on or off.
 - Click a saved profile to connect or disconnect it.
+- Use Add connection, Edit, or Delete to manage mobile profiles.
+- Use Wi-Fi hotspot to share an internet connection.
 - Press `T` for the radio or `R` to refresh.
 - Use Tab or arrow keys to select an action.
 - Press Enter or Space to activate the selected action.
@@ -32,18 +34,48 @@ The IPv4 route label compares default routes in the main routing table.
 VPN policy routing can override that preference.
 Traffic totals start when the kernel creates the interface. They are not billing totals.
 
+## Connections and sharing
+
+An APN is the mobile provider address for data access.
+Use Add connection to enter its name, APN, authentication method, and optional credentials.
+For Nippon SIM, use `m-air.jp` and CHAP.
+You can also set metering and automatic connection.
+
+Edit works while the cellular radio is off.
+A blank password keeps the saved password.
+Saving does not reconnect an active profile. Changes apply on its next connection.
+Delete asks for confirmation. Deleting an active profile disconnects mobile data.
+These controls accept GSM profiles only.
+
+Connect mobile data before you start Wi-Fi sharing.
+Starting a hotspot can disconnect the laptop from its current Wi-Fi network.
+The start form shows this warning before it applies changes.
+Enter a Wi-Fi name and a password with 8 to 63 ASCII characters.
+
+NetworkManager shares the current default internet route.
+A VPN or another connection can take priority over mobile data.
+Connected devices can consume your mobile allowance.
+Stop hotspot stops only the hotspot that Omacell owns.
+The saved hotspot never connects automatically.
+Reconnect your previous Wi-Fi network if NetworkManager does not restore it.
+
+Omacell replaces the mobile controls and hotspot features of `galza.wwan`.
+To use one mobile widget, disable that plugin with `omarchy plugin disable galza.wwan`.
+Cellmate controls the battery and remains separate.
+
 ## Requirements
 
 The local target is Omarchy 4.6.0 with Quattro.
 
-- Python 3, with no additional Python packages.
+- Python 3, python-gobject, and libnm.
 - NetworkManager with `nmcli` and permission to control mobile connections.
 - ModemManager with `mmcli` and a supported modem.
 - iproute2 and GNU coreutils, including `ip` and `timeout`.
-- A saved mobile profile with the correct APN and authentication.
+- A SIM with the correct APN and authentication.
+- A Wi-Fi adapter with access-point support for hotspot sharing.
 
 Node.js is required only for development tests.
-The plugin does not install packages, store passwords, change APNs, unlock SIMs, or repair firmware.
+NetworkManager stores connection passwords. The plugin does not install packages, unlock SIMs, or repair firmware.
 Permission failures appear in the panel. The plugin does not request administrator access.
 
 ## Installation

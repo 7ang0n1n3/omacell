@@ -21,6 +21,6 @@ for (const name of fs.readdirSync(path.join(__dirname, '../demo/fixtures'))) {
 }
 const widget = fs.readFileSync(path.join(__dirname, '../BarWidget.qml'), 'utf8');
 assert.match(widget, /tooltipText: Model.safeText/);
-assert.match(widget, /text: Model.safeText\(modelData.name\)/);
+assert.match(widget, /text: Model.safeText\(profileRow.modelData.name\)/);
 assert.equal((widget.match(/\bText\s*\{/g) || []).length, (widget.match(/textFormat: Text.PlainText/g) || []).length);
 console.log('Model, fixtures, and text-boundary tests passed.');
