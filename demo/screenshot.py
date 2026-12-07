@@ -14,9 +14,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--editor", choices=("profile", "hotspot"))
+    parser.add_argument("--edit-existing", action="store_true")
+    parser.add_argument("--confirm-delete", action="store_true")
     parser.add_argument("--cancel-editor", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "preview.png")
     args = parser.parse_args()
+    if args.edit_existing and args.editor != "profile":
+        parser.error("--edit-existing requires --editor profile")
+    if args.confirm_delete and args.editor:
+        parser.error("--confirm-delete cannot be combined with --editor")
     if args.cancel_editor and not args.editor:
         parser.error("--cancel-editor requires --editor")
     monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]))
@@ -35,6 +41,13 @@ def main():
             'property string previewJson: ' + json.dumps(json.dumps(fixture)))
         if args.editor:
             text = text.replace('property string editorMode: ""', 'property string editorMode: ' + json.dumps(args.editor))
+        if args.edit_existing:
+            profile = {"uuid": fixture["profiles"][0]["uuid"], "name": "Demo SIM", "apn": "demo.example",
+                       "username": "", "auth": "chap", "metered": "yes", "autoconnect": True}
+            text = text.replace('property var editorProfile: ({})', 'property var editorProfile: (' + json.dumps(profile) + ')')
+        if args.confirm_delete:
+            text = text.replace('property var deleteProfile: null',
+                                'property var deleteProfile: (' + json.dumps(fixture["profiles"][0]) + ')')
         output = Path(work) / "panel.png"
         timer = """
     property bool previewCaptured: false
@@ -63,6 +76,7 @@ def main():
         subprocess.run(["omarchy", "agent", "look", "plugin", str(folder), "--out", str(Path(work) / "bar.png")], check=True, timeout=40)
         if not output.is_file():
             raise RuntimeError("The popup preview did not render.")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(output, args.out)
         print("Captured fictional UI:", args.out)
 

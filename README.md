@@ -5,6 +5,8 @@ Its panel uses the same controls as the Network panel.
 
 ![Omacell panel with fictional SIM data](preview.png)
 
+[View all screens](docs/screenshots/README.md).
+
 ## Controls
 
 - Click the bar icon to open the panel.
