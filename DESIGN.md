@@ -14,7 +14,7 @@ The plugin controls mobile data from a panel beside the Network widget.
 - Missing tools, missing modems, locked SIMs, radio blocks, and command failures remain distinct.
 - Tests cover command boundaries, parser failures, state changes, and markup in display text.
 - Removal stops polling. Saved connections and the current radio state remain in NetworkManager.
-- GPS control, SIM switching, and traffic history remain outside this version.
+- SIM switching and traffic history remain outside this version.
 
 The profile editor sends JSON through standard input to `omacell.py`.
 `network.py` applies profile changes through libnm and D-Bus.
@@ -27,3 +27,7 @@ It requires an active GSM connection and a Wi-Fi adapter with access-point suppo
 NetworkManager shares the default route, which can use another connection or a VPN.
 The service waits for activation and reports failure before it closes the form.
 Hotspot profiles never connect automatically.
+
+The service enables supported GPS modes when it detects a connected modem with GPS disabled.
+The helper rechecks the connection before it changes GPS. Failed attempts retry once a minute.
+GPS automation does not request coordinates or download assistance data.

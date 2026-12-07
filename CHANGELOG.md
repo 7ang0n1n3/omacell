@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-07
+
+Enable supported GPS modes automatically when mobile data connects.
+Restore GPS after reconnection while Omacell runs. Retry failures once a minute.
+The plugin does not read coordinates or require a satellite fix.
+
 ## 1.1.1 - 2026-12-07
 
 Fix empty space after canceling a connection or hotspot form.

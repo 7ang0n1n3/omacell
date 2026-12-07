@@ -24,7 +24,11 @@ It also shows modem details, interface traffic totals, and GPS enablement.
 GPS enablement does not indicate a satellite fix.
 The plugin does not collect coordinates.
 On the tested EM120R-GL modem, turning the cellular radio off also disables GPS.
-The plugin reports that state but does not automatically enable GPS again.
+Omacell automatically enables supported GPS modes when mobile data connects.
+It restores GPS after a modem restart or reconnection while the plugin is running.
+Detection normally takes up to 15 seconds while the radio is on, or 60 seconds after an external radio change.
+Failed attempts appear in the panel and retry once a minute.
+The plugin does not switch GPS off when mobile data disconnects.
 
 The switch controls all cellular radios through NetworkManager.
 Turning the radio on lets NetworkManager activate profiles with automatic connection enabled.

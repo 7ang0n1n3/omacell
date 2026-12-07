@@ -24,3 +24,10 @@ assert.match(widget, /tooltipText: Model.safeText/);
 assert.match(widget, /text: Model.safeText\(profileRow.modelData.name\)/);
 assert.equal((widget.match(/\bText\s*\{/g) || []).length, (widget.match(/textFormat: Text.PlainText/g) || []).length);
 console.log('Model, fixtures, and text-boundary tests passed.');
+
+const gpsReady = {connected: true, radio: true, gps: 'disabled'};
+assert.equal(model.needsGps(gpsReady, 100, 100), true);
+assert.equal(model.needsGps(gpsReady, 99, 100), false);
+for (const change of [{connected:false}, {radio:false}, {gps:'enabled'}, {gps:'unsupported'}, {gps:'unknown'}]) {
+    assert.equal(model.needsGps({...gpsReady, ...change}, 100, 0), false);
+}

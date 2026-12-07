@@ -19,6 +19,9 @@ It excludes SIM identifiers, phone numbers, and GPS coordinates from its output.
 The status reader excludes those fields from ModemManager responses.
 The UI displays external text as plain text or removes markup characters at shared component boundaries.
 
+The service automatically enables supported GPS modes on connected mobile modems.
+It does not request coordinates or download GPS assistance data.
+
 The plugin makes no internet requests and writes no separate runtime database.
 User actions change profiles, radio state, and connections through NetworkManager.
 Profile deletion requires confirmation in the panel.

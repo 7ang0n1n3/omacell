@@ -47,6 +47,28 @@ class BackendTests(unittest.TestCase):
         self.actions = []
         self.modem_state = "connected"
 
+    def test_gps_enable_requires_connected_radio(self):
+        for state in ({"connected": False, "radio": True}, {"connected": True, "radio": False},
+                      {"connected": True, "radio": True, "gps": "enabled"},
+                      {"connected": True, "radio": True, "gps": "unsupported"}):
+            with patch.object(c, "snapshot", return_value=state), patch.object(c, "run") as run:
+                c.action("gps-enable")
+                run.assert_not_called()
+
+    def test_gps_enable_uses_supported_modes_and_preserves_other_sources(self):
+        state = {"connected": True, "radio": True, "gps": "disabled", "modem": MODEM}
+        data = {"modem": {"location": {"capabilities": ["gps-raw", "gps-nmea", "3gpp-lac-ci"], "enabled": ["3gpp-lac-ci"]}}}
+        with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run") as run:
+            c.action("gps-enable")
+            run.assert_called_once_with(["mmcli", "-m", MODEM, "--location-enable-gps-nmea", "--location-enable-gps-raw"], 20)
+
+    def test_gps_enable_failure_is_visible(self):
+        state = {"connected": True, "radio": True, "gps": "disabled", "modem": MODEM}
+        data = {"modem": {"location": {"capabilities": ["gps-raw"], "enabled": []}}}
+        with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run", side_effect=c.Failure("permission denied")):
+            with self.assertRaisesRegex(c.Failure, "GPS could not be enabled"):
+                c.action("gps-enable")
+
     def test_nmcli_escaping(self):
         self.assertEqual(c.fields(r"name:SIM\: Tokyo\\test"), ["name", "SIM: Tokyo\\test"])
 

@@ -195,7 +195,30 @@ def snapshot():
     return status
 
 
+def enable_connected_gps():
+    status = snapshot()
+    if not status.get("connected") or not status.get("radio"):
+        return
+    if status.get("gps") in ("enabled", "unsupported"):
+        return
+    modem = status.get("modem", "")
+    if not re.fullmatch(r"/org/freedesktop/ModemManager1/Modem/[0-9]+", modem):
+        raise Failure("GPS: no connected modem is available.")
+    location = document(["mmcli", "-m", modem, "--location-status", "-J"])["modem"]["location"]
+    supported = set(location.get("capabilities", [])) & {"gps-raw", "gps-nmea"}
+    active = set(location.get("enabled", []))
+    flags = ["--location-enable-" + mode for mode in sorted(supported - active)]
+    if flags:
+        try:
+            run(["mmcli", "-m", modem] + flags, 20)
+        except Failure as error:
+            raise Failure("GPS could not be enabled: " + str(error))
+
+
 def action(name, uuid=""):
+    if name == "gps-enable":
+        enable_connected_gps()
+        return
     if name in ("radio-on", "radio-off"):
         run(["nmcli", "--wait", "10", "radio", "wwan", "on" if name == "radio-on" else "off"], 12)
         return
@@ -210,7 +233,7 @@ def action(name, uuid=""):
 def main():
     import network
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("status", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"))
+    parser.add_argument("command", choices=("status", "gps-enable", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"))
     parser.add_argument("uuid", nargs="?", default="")
     args = parser.parse_args()
     try:

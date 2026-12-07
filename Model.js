@@ -30,3 +30,8 @@ function bytes(value, format) {
     return format(value, index ? 1 : 0) + " " + units[index];
 }
 if (typeof module !== "undefined") module.exports = { empty: empty, parse: parse, safeText: safeText, icon: icon, bytes: bytes };
+
+function needsGps(status, now, retryAt) {
+    return status.connected === true && status.radio === true && status.gps === "disabled" && now >= retryAt;
+}
+if (typeof module !== "undefined") module.exports.needsGps = needsGps;
