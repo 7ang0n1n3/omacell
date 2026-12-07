@@ -86,3 +86,12 @@ The preview exercises the profile form Cancel signal before it captures the main
 The panel returns to its original height with no empty editor space.
 Run `python3 demo/screenshot.py --editor profile --cancel-editor --out /tmp/omacell-cancel.png` to repeat this test.
 All 27 Python tests, JavaScript tests, and manifest validation pass.
+
+## Version 1.2.0
+
+All 30 Python tests, JavaScript tests, and manifest validation pass.
+Qt 6 `qmllint` exits 0 for the updated service.
+The live test disabled GPS while mobile data stayed connected.
+Omacell automatically restored GPS raw and NMEA modes after its next status refresh.
+ModemManager confirmed both modes enabled. The service reported no error.
+The test did not read coordinates or interrupt the mobile connection.
