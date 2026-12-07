@@ -3,6 +3,8 @@
 Cellular adds a mobile radio switch and connection details to the Omarchy bar.
 Its panel uses the same controls as the Network panel.
 
+![Cellular panel with fictional SIM data](preview.png)
+
 ## Controls
 
 - Click the bar icon to open the panel.
@@ -43,6 +45,16 @@ The local target is Omarchy 4.6.0 with Quattro.
 Node.js is required only for development tests.
 The plugin does not install packages, store passwords, change APNs, unlock SIMs, or repair firmware.
 Permission failures appear in the panel. The plugin does not request administrator access.
+
+## Installation
+
+After the public repository is available, run:
+
+```bash
+omarchy plugin add https://github.com/7ang0n1n3/cellular --enable
+```
+
+The repository URL is proposed for publication. It is not live yet.
 
 ## Local installation
 
@@ -116,8 +128,17 @@ omarchy agent look plugin "$PWD"
 ```
 
 The preview tool needs an active Wayland display because this widget includes a popup panel.
+For the full panel preview with fictional data, run `python3 demo/screenshot.py`.
+The capture uses Omarchy’s preview tool and does not modify the installed plugin or network state.
 See `VALIDATION.md` for the tests completed on the local machine.
 
 ## License
 
 MIT. Copyright 2026 tangonine.
+
+## Support
+
+After publication, report reproducible problems at https://github.com/7ang0n1n3/cellular/issues.
+Include the Omarchy version, modem model, and steps that cause the problem.
+Remove phone numbers, SIM identifiers, coordinates, passwords, and private addresses from reports.
+See `SECURITY.md` for the security reporting process.

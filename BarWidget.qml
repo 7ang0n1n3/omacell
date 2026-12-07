@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Ui
@@ -27,7 +28,7 @@ Panel {
     readonly property string statusText: acting ? strings.t("working") : strings.t("state." + statusData.phase)
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
-    Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+    Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
     function refresh() {
         if (backend && !previewJson) { backend.lastError = ""; backend.refresh(); }
     }
@@ -66,7 +67,7 @@ Panel {
         open: root.opened
         focusTarget: keys
         contentWidth: popup.fittedContentWidth(Style.space(400))
-        contentHeight: popup.fittedContentHeight(content.implicitHeight)
+        contentHeight: popup.fittedContentHeight(bodyColumn.implicitHeight)
         PanelKeyCatcher {
             id: keys
             anchors.fill: parent
@@ -80,11 +81,11 @@ Panel {
             }
             Flickable {
                 anchors.fill: parent
-                contentHeight: content.implicitHeight
+                contentHeight: bodyColumn.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 Column {
-                    id: content
+                    id: bodyColumn
                     width: parent.width
                     spacing: Style.space(12)
                     PanelHero {
@@ -155,7 +156,7 @@ Panel {
                         delegate: Button {
                             required property var modelData
                             required property int index
-                            width: content.width
+                            width: bodyColumn.width
                             text: Model.safeText(modelData.name) + "  ·  " + strings.t(root.statusData.connected && root.statusData.uuid === modelData.uuid ? "disconnect" : "connect")
                             leftAlign: true
                             bordered: true
@@ -196,7 +197,7 @@ Panel {
                         ]
                         delegate: RowLayout {
                             required property var modelData
-                            width: content.width
+                            width: bodyColumn.width
                             spacing: Style.space(16)
                             Text {
                                 textFormat: Text.PlainText

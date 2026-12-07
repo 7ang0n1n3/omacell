@@ -30,3 +30,22 @@ No screenshot or GPS satellite fix is claimed.
 
 The tests restored the mobile connection and GPS enablement.
 Saved profiles, APNs, authentication, Wi-Fi, and other widgets remained in place.
+
+## Version 1.0.0 preparation
+
+Later on 2026-12-07, both displays were on and the desktop was unlocked.
+The official `omarchy agent look plugin` tool rendered the bar widget without reported QML errors.
+The reproducible `python3 demo/screenshot.py` command captured the popup from a temporary source copy with fictional data.
+The resulting root `preview.png` was inspected for readable labels, complete content, and intact controls.
+The final capture command did not modify the installed plugin, desktop configuration, or network state.
+
+Earlier capture attempts temporarily changed the installed entry point and encountered stale module loading.
+Those attempts restored the original files. The installed Git tree was clean afterward.
+The retained capture script uses the official preview tool instead.
+
+Qt 6 `qmllint` exited 0 for both QML files after a temporary import root mapped `qs` to the installed Omarchy shell.
+Warnings remain for dynamic Omarchy properties, delegate access, and JavaScript variable scope.
+The test suite and both manifest validators passed after the release metadata changes.
+
+The package is a local release candidate. Remote CI, public-repository availability, release tags, and marketplace approval remain pending.
+Vertical and multi-monitor interaction tests remain outside the recorded visual scope.

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.7ang0n1n3.cellular",
   "name": "Cellular",
-  "version": "0.1.0",
-  "author": "tangonine",
+  "version": "1.0.0",
+  "author": "7ang0n1n3",
   "license": "MIT",
-  "description": "Control mobile data and inspect modem, SIM, and GPS status",
+  "description": "Control cellular radio and saved mobile connections, with signal, carrier, traffic, modem, and GPS status.",
   "kinds": [
     "bar-widget",
     "service"
@@ -16,11 +16,9 @@
   },
   "barWidget": {
     "displayName": "Cellular",
-    "description": "Control mobile data and inspect modem, SIM, and GPS status",
+    "description": "Mobile data controls and modem details",
     "category": "Network",
     "allowMultiple": false,
-    "defaultSection": "right",
-    "defaults": {},
-    "schema": []
+    "defaultSection": "right"
   }
 }
