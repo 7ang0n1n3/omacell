@@ -95,3 +95,28 @@ The live test disabled GPS while mobile data stayed connected.
 Omacell automatically restored GPS raw and NMEA modes after its next status refresh.
 ModemManager confirmed both modes enabled. The service reported no error.
 The test did not read coordinates or interrupt the mobile connection.
+
+## Vertical bar compatibility
+
+Date: 2026-12-07. Source: `e03449e` plus the vertical geometry change in `BarWidget.qml`.
+Target: Omarchy 4.6.0-1 and Qt 6.12.1.
+The widget reads `vertical` and `barSize` from the installed `PluginBarApi.qml` contract.
+It uses the bar thickness for vertical width and horizontal height.
+The icon button supplies the other dimension and keeps the icon centered.
+
+The installed package lacks `docs/omarchy-shell.md`.
+The review used that document from the upstream `v4.6.0` tag instead.
+
+| Command | Result |
+| --- | --- |
+| `omarchy plugin validate "$PLUGIN_DIR"` | Exit 0 for the source and installed clone |
+| `qmllint -I "$OMARCHY_PATH/shell" "$PLUGIN_DIR"/*.qml` | Exit 0, zero errors, 108 warnings including unresolved `qs` imports |
+| The same lint command with an additional temporary import root mapping `qs` to the installed shell | Exit 0, zero errors, 35 warnings for dynamic properties and existing code |
+| `omarchy-shell shell rescanPlugins && omarchy plugin list --json` | Exit 0, Omacell appears as enabled |
+| `./tests/run` | Pass: 30 Python tests, JavaScript tests, fixtures, and manifest validation |
+| Portable `validate_plugin.py` | Pass |
+
+The lint command used `/usr/lib/qt6/bin` on `PATH`.
+The installed clone contains the same widget patch as the source checkout.
+Live vertical appearance, popup placement, and Omarchy 4.5 runtime behavior remain untested.
+These results do not establish marketplace approval.

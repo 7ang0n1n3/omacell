@@ -12,6 +12,9 @@ Panel {
     ipcTarget: "io.github.7ang0n1n3.omacell.panel"
     property var shell: null
     property var service: null
+    // Panel does not inherit the bar geometry properties from qs.Ui.BarWidget.
+    readonly property bool vertical: root.bar ? root.bar.vertical : false
+    readonly property int barSize: root.bar ? root.bar.barSize : Style.bar.sizeHorizontal
     // Preview input never starts a process or changes the real radio.
     property string previewJson: ""
     readonly property var backend: service || (shell ? shell.serviceFor(moduleName)
@@ -45,8 +48,8 @@ Panel {
     property int cursor: 0
     readonly property int actionCount: 4 + statusData.profiles.length * 3
     readonly property string statusText: acting ? strings.t("working") : strings.t("state." + statusData.phase)
-    implicitWidth: button.implicitWidth
-    implicitHeight: button.implicitHeight
+    implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+    implicitHeight: root.vertical ? button.implicitHeight : root.barSize
     Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
     function refresh() {
         if (backend && !previewJson) { backend.lastError = ""; backend.refresh(); }
