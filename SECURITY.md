@@ -19,7 +19,7 @@ Removing the plugin leaves saved connections and the current radio state in plac
 
 ## Reporting
 
-After publication, use GitHub private vulnerability reporting if the repository offers it.
+Use GitHub private vulnerability reporting if the repository offers it.
 Otherwise, open an issue that asks for a private reporting channel.
 Do not include exploit details or sensitive data in that initial public issue.
 

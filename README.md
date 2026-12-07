@@ -48,13 +48,11 @@ Permission failures appear in the panel. The plugin does not request administrat
 
 ## Installation
 
-After the public repository is available, run:
+Run:
 
 ```bash
 omarchy plugin add https://github.com/7ang0n1n3/omacell --enable
 ```
-
-The repository URL is proposed for publication. It is not live yet.
 
 ## Local installation
 
@@ -67,7 +65,7 @@ omarchy bar move io.github.7ang0n1n3.omacell --after omarchy.network
 
 Omarchy clones the checkout into its plugin directory.
 Local source edits do not change the installed copy until you commit and update it.
-This repository is local. No public download URL is available.
+The public repository is https://github.com/7ang0n1n3/omacell.
 
 ## Updates and removal
 
@@ -138,7 +136,7 @@ MIT. Copyright 2026 tangonine.
 
 ## Support
 
-After publication, report reproducible problems at https://github.com/7ang0n1n3/omacell/issues.
+Report reproducible problems at https://github.com/7ang0n1n3/omacell/issues.
 Include the Omarchy version, modem model, and steps that cause the problem.
 Remove phone numbers, SIM identifiers, coordinates, passwords, and private addresses from reports.
 See `SECURITY.md` for the security reporting process.
