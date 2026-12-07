@@ -108,7 +108,8 @@ def snapshot():
               "signal": None, "gps": "unknown", "updated": int(time.time())}
     try:
         radio = fields(run(["nmcli", "-t", "-f", "WWAN,WWAN-HW", "radio"]))
-        if len(radio) != 2 or any(value not in ("enabled", "disabled") for value in radio):
+        if (len(radio) != 2 or radio[0] not in ("enabled", "disabled")
+                or radio[1] not in ("enabled", "disabled", "missing")):
             raise Failure("NetworkManager returned an invalid radio state.")
         status.update(radio=radio[0] == "enabled", hardware=radio[1] == "enabled")
         status["profiles"] = profiles()
@@ -178,7 +179,9 @@ def snapshot():
             status["preferred"] = bool(iface and routes and routes[0].get("dev") == iface)
         except (Failure, TypeError, AttributeError):
             status["preferred"] = None
-        if not status["hardware"]:
+        if radio[1] == "missing":
+            status["phase"] = "no-modem"
+        elif not status["hardware"]:
             status["phase"] = "blocked"
         elif not status["radio"]:
             status["phase"] = "off"
@@ -195,18 +198,22 @@ def snapshot():
     return status
 
 
-def enable_connected_gps():
+def enable_connected_gps(modem):
+    if not MODEM.fullmatch(modem):
+        raise Failure("Select a connected modem before enabling GPS.")
     status = snapshot()
+    if status.get("modem") != modem:
+        raise Failure("The selected modem changed. Open the GPS confirmation again.")
     if not status.get("connected") or not status.get("radio"):
         return
     if status.get("gps") in ("enabled", "unsupported"):
         return
-    modem = status.get("modem", "")
-    if not re.fullmatch(r"/org/freedesktop/ModemManager1/Modem/[0-9]+", modem):
-        raise Failure("GPS: no connected modem is available.")
     location = document(["mmcli", "-m", modem, "--location-status", "-J"])["modem"]["location"]
     supported = set(location.get("capabilities", [])) & {"gps-raw", "gps-nmea"}
     active = set(location.get("enabled", []))
+    # A different app can enable GPS between the snapshot and this fresh read.
+    if active & {"gps-raw", "gps-nmea"}:
+        return
     flags = ["--location-enable-" + mode for mode in sorted(supported - active)]
     if flags:
         try:
@@ -215,9 +222,27 @@ def enable_connected_gps():
             raise Failure("GPS could not be enabled: " + str(error))
 
 
-def action(name, uuid=""):
-    if name == "gps-enable":
-        enable_connected_gps()
+def disable_connected_gps(modem):
+    if not MODEM.fullmatch(modem):
+        raise Failure("Select a connected modem before disabling GPS.")
+    status = snapshot()
+    if status.get("modem") != modem:
+        raise Failure("The selected modem changed. Open the GPS confirmation again.")
+    location = document(["mmcli", "-m", modem, "--location-status", "-J"])["modem"]["location"]
+    active = set(location.get("enabled", [])) & {"gps-raw", "gps-nmea"}
+    if active:
+        flags = ["--location-disable-" + mode for mode in sorted(active)]
+        try:
+            run(["mmcli", "-m", modem] + flags, 20)
+        except Failure as error:
+            raise Failure("GPS could not be disabled: " + str(error))
+
+
+def action(name, uuid="", confirmed=False):
+    if name in ("gps-enable", "gps-disable"):
+        if confirmed is not True:
+            raise Failure("Confirm the modem GPS change before continuing.")
+        (enable_connected_gps if name == "gps-enable" else disable_connected_gps)(uuid)
         return
     if name in ("radio-on", "radio-off"):
         run(["nmcli", "--wait", "10", "radio", "wwan", "on" if name == "radio-on" else "off"], 12)
@@ -233,13 +258,21 @@ def action(name, uuid=""):
 def main():
     import network
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("status", "gps-enable", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"))
+    parser.add_argument("command", choices=("status", "gps-enable", "gps-disable", "radio-on", "radio-off", "connect", "disconnect", "profile-get", "profile-save", "profile-delete", "hotspot-start", "hotspot-stop"))
     parser.add_argument("uuid", nargs="?", default="")
     args = parser.parse_args()
     try:
         if args.command == "status":
             result = snapshot()
             result["hotspot"] = network.hotspot_status()
+        elif args.command in ("gps-enable", "gps-disable"):
+            # Old loaded services call this without a modem or stdin payload.
+            # Reject them before reading stdin, which can remain open in QML.
+            if not MODEM.fullmatch(args.uuid):
+                raise Failure("Open Enable modem GPS and confirm the selected modem.")
+            data = json.loads(sys.stdin.read(8193))
+            action(args.command, args.uuid, confirmed=data.get("confirmed") if isinstance(data, dict) else False)
+            result = {"ok": True}
         elif args.command in ("profile-save", "hotspot-start"):
             raw = sys.stdin.read(8193)
             if len(raw) > 8192:

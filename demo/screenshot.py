@@ -16,6 +16,8 @@ def main():
     parser.add_argument("--editor", choices=("profile", "hotspot"))
     parser.add_argument("--edit-existing", action="store_true")
     parser.add_argument("--confirm-delete", action="store_true")
+    parser.add_argument("--confirm-gps", action="store_true")
+    parser.add_argument("--disable-gps", action="store_true")
     parser.add_argument("--cancel-editor", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "preview.png")
     args = parser.parse_args()
@@ -23,6 +25,10 @@ def main():
         parser.error("--edit-existing requires --editor profile")
     if args.confirm_delete and args.editor:
         parser.error("--confirm-delete cannot be combined with --editor")
+    if args.disable_gps and not args.confirm_gps:
+        parser.error("--disable-gps requires --confirm-gps")
+    if args.confirm_gps and (args.editor or args.confirm_delete):
+        parser.error("--confirm-gps cannot be combined with another dialog")
     if args.cancel_editor and not args.editor:
         parser.error("--cancel-editor requires --editor")
     monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"]))
@@ -48,6 +54,11 @@ def main():
         if args.confirm_delete:
             text = text.replace('property var deleteProfile: null',
                                 'property var deleteProfile: (' + json.dumps(fixture["profiles"][0]) + ')')
+        if args.confirm_gps:
+            text = text.replace('property string gpsModem: ""',
+                                'property string gpsModem: "/org/freedesktop/ModemManager1/Modem/0"')
+            if args.disable_gps:
+                text = text.replace('property string gpsAction: ""', 'property string gpsAction: "disable"')
         output = Path(work) / "panel.png"
         timer = """
     property bool previewCaptured: false

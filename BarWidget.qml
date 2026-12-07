@@ -29,6 +29,12 @@ Panel {
     property var editorProfile: ({})
     property string editorMode: ""
     property var deleteProfile: null
+    property string gpsModem: ""
+    property string gpsAction: ""
+    readonly property bool canEnableGps: !busy && !previewJson && statusData.connected
+        && statusData.radio && statusData.gps === "disabled" && !!statusData.modem
+    readonly property bool canDisableGps: !busy && !previewJson && !!statusData.modem
+        && statusData.gps === "enabled"
     function closeEditor() {
         if (editor.item) editor.item.clearSecret();
         editorMode = "";
@@ -46,7 +52,7 @@ Panel {
         }
     }
     property int cursor: 0
-    readonly property int actionCount: 4 + statusData.profiles.length * 3
+    readonly property int actionCount: 5 + statusData.profiles.length * 3
     readonly property string statusText: acting ? strings.t("working") : strings.t("state." + statusData.phase)
     implicitWidth: root.vertical ? root.barSize : button.implicitWidth
     implicitHeight: root.vertical ? button.implicitHeight : root.barSize
@@ -66,10 +72,11 @@ Panel {
         else if (cursor === 1) refresh();
         else if (cursor === 2) { editorProfile = ({}); editorMode = "profile"; }
         else if (cursor === 3) hotspotAction();
+        else if (cursor === 4) requestGps();
         else {
-            var profile = statusData.profiles[Math.floor((cursor - 4) / 3)];
+            var profile = statusData.profiles[Math.floor((cursor - 5) / 3)];
             if (!profile || busy || previewJson) return;
-            var action = (cursor - 4) % 3;
+            var action = (cursor - 5) % 3;
             if (action === 0) useProfile(profile);
             else if (action === 1) backend.start("profile-get", profile.uuid);
             else requestDelete(profile);
@@ -83,6 +90,23 @@ Panel {
             editorProfile = {ssid: hotspot.ssid || "Omacell"}; editorMode = "hotspot";
         }
     }
+    function requestGps() {
+        if (!canEnableGps && !canDisableGps) return;
+        gpsModem = statusData.modem;
+        gpsAction = canEnableGps ? "enable" : "disable";
+        gpsConfirmation.selectedIndex = 0;
+        gpsConfirmation.forceActiveFocus();
+    }
+    function confirmGps() {
+        var modem = gpsModem;
+        var action = gpsAction;
+        gpsModem = "";
+        gpsAction = "";
+        keys.forceActiveFocus();
+        if (modem && statusData.modem === modem
+            && ((action === "enable" && canEnableGps) || (action === "disable" && canDisableGps)))
+            backend.start("gps-" + action, modem, {confirmed: true});
+    }
     function requestDelete(profile) {
         deleteProfile = profile;
         deletion.selectedIndex = 0;
@@ -90,7 +114,7 @@ Panel {
     }
     onOpenedChanged: {
         if (opened) { cursor = 0; refresh(); }
-        else { closeEditor(); deleteProfile = null; }
+        else { closeEditor(); deleteProfile = null; gpsModem = ""; }
     }
     onActionCountChanged: cursor = Math.min(cursor, actionCount - 1)
     BarIconButton {
@@ -118,7 +142,7 @@ Panel {
         PanelKeyCatcher {
             id: keys
             anchors.fill: parent
-            blocked: root.editorMode !== "" || root.deleteProfile !== null
+            blocked: root.editorMode !== "" || root.deleteProfile !== null || root.gpsModem !== ""
             onCloseRequested: root.close()
             onTabRequested: function(direction) { root.cursor = (root.cursor + direction + root.actionCount) % root.actionCount; }
             onMoveRequested: function(dx, dy) { root.cursor = (root.cursor + (dy || dx) + root.actionCount) % root.actionCount; }
@@ -235,6 +259,12 @@ Panel {
                             onClicked: root.hotspotAction()
                         }
                     }
+                    Button {
+                        text: strings.t(root.canDisableGps ? "gps.disable" : "gps.enable")
+                        hasCursor: root.cursor === 4
+                        enabled: root.canEnableGps || root.canDisableGps
+                        onClicked: root.requestGps()
+                    }
                     Repeater {
                         model: root.statusData.profiles
                         delegate: RowLayout {
@@ -248,20 +278,20 @@ Panel {
                                 leftAlign: true
                                 bordered: true
                                 selected: root.statusData.connected && root.statusData.uuid === profileRow.modelData.uuid
-                                hasCursor: root.cursor === profileRow.index * 3 + 4
+                                hasCursor: root.cursor === profileRow.index * 3 + 5
                                 foreground: root.foreground
                                 enabled: !root.busy && root.statusData.radio && root.statusData.hardware && root.statusData.present && root.statusData.phase !== "locked"
                                 onClicked: root.useProfile(profileRow.modelData)
                             }
                             Button {
                                 text: "Edit"
-                                hasCursor: root.cursor === profileRow.index * 3 + 5
+                                hasCursor: root.cursor === profileRow.index * 3 + 6
                                 enabled: !root.busy && !root.previewJson
                                 onClicked: root.backend.start("profile-get", profileRow.modelData.uuid)
                             }
                             Button {
                                 text: "Delete"
-                                hasCursor: root.cursor === profileRow.index * 3 + 6
+                                hasCursor: root.cursor === profileRow.index * 3 + 7
                                 enabled: !root.busy && !root.previewJson
                                 onClicked: root.requestDelete(profileRow.modelData)
                             }
@@ -329,6 +359,17 @@ Panel {
                     }
                     }
                 }
+            }
+            ConfirmDialog {
+                id: gpsConfirmation
+                anchors.fill: parent
+                opened: root.gpsModem !== ""
+                message: strings.t(root.gpsAction === "disable" ? "gps.disableMessage" : "gps.confirmMessage")
+                confirmText: strings.t(root.gpsAction === "disable" ? "gps.disableConfirm" : "gps.confirm")
+                selectedIndex: 0
+                Keys.onPressed: event => { event.accepted = handleKey(event); }
+                onCanceled: { root.gpsModem = ""; keys.forceActiveFocus(); }
+                onConfirmed: root.confirmGps()
             }
             ConfirmDialog {
                 id: deletion

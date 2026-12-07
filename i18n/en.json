@@ -44,5 +44,11 @@
   "gps.disabled": "Disabled",
   "gps.unsupported": "Not supported",
   "gps.unknown": "Unavailable",
-  "footer": "Traffic totals start when the interface is created. GPS status does not indicate a position fix.\nT: radio · R: refresh · Tab: select · Enter: activate"
+  "footer": "Traffic totals start when the interface is created. GPS status does not indicate a position fix.\nT: radio · R: refresh · Tab: select · Enter: activate",
+  "gps.enable": "Enable modem GPS…",
+  "gps.confirm": "Enable GPS",
+  "gps.confirmMessage": "Enable GPS location sources on this modem now? This activates GPS hardware and makes location data available to authorized apps. Omacell does not read or send coordinates. This is a one-time action. GPS can stay enabled for this modem session.",
+  "gps.disable": "Disable modem GPS…",
+  "gps.disableConfirm": "Disable GPS",
+  "gps.disableMessage": "Disable GPS location sources on this modem? GPS access for authorized apps will stop. Omacell will only disable GPS raw and NMEA sources."
 }

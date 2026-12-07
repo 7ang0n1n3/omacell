@@ -19,7 +19,11 @@ It excludes SIM identifiers, phone numbers, and GPS coordinates from its output.
 The status reader excludes those fields from ModemManager responses.
 The UI displays external text as plain text or removes markup characters at shared component boundaries.
 
-The service automatically enables supported GPS modes on connected mobile modems.
+Status polling reads GPS state without changing location sources.
+The Enable modem GPS action requires explicit confirmation for one connected modem.
+The confirmation explains device activity and location availability to authorized apps.
+The service sends one request and never retries or restores GPS automatically.
+Existing enabled GPS sources remain unchanged. The plugin never disables location sources.
 It does not request coordinates or download GPS assistance data.
 
 The plugin makes no internet requests and writes no separate runtime database.

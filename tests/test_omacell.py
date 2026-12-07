@@ -47,19 +47,94 @@ class BackendTests(unittest.TestCase):
         self.actions = []
         self.modem_state = "connected"
 
+    def test_gps_enable_requires_explicit_confirmation(self):
+        for confirmation in (False, None, "true", 1):
+            with patch.object(c, "run") as run:
+                with self.assertRaisesRegex(c.Failure, "Confirm the modem GPS change"):
+                    c.action("gps-enable", MODEM, confirmed=confirmation)
+                run.assert_not_called()
+
+    def test_old_gps_command_fails_without_waiting_for_stdin(self):
+        # Keep stdin open, as an older loaded QML service can do.
+        with subprocess.Popen(["python3", str(ROOT / "omacell.py"), "gps-enable"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True) as process:
+            try:
+                self.assertEqual(process.wait(timeout=3), 1)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+            output, _ = process.communicate()
+        result = json.loads(output)
+        self.assertFalse(result["ok"])
+        self.assertIn("confirm the selected modem", result["error"])
+
+    def test_gps_enable_rejects_changed_modem(self):
+        with patch.object(c, "snapshot", return_value={"modem": MODEM + "1"}), patch.object(c, "run") as run:
+            with self.assertRaisesRegex(c.Failure, "selected modem changed"):
+                c.action("gps-enable", MODEM, confirmed=True)
+            run.assert_not_called()
+
+    def test_gps_enable_preserves_sources_enabled_since_snapshot(self):
+        state = {"connected": True, "radio": True, "gps": "disabled", "modem": MODEM}
+        for enabled in (["gps-raw"], ["gps-nmea"], ["gps-raw", "3gpp-lac-ci"]):
+            data = {"modem": {"location": {"capabilities": ["gps-raw", "gps-nmea"], "enabled": enabled}}}
+            with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run") as run:
+                c.action("gps-enable", MODEM, confirmed=True)
+                run.assert_not_called()
+
+    def test_status_is_read_only_with_gps_disabled_or_enabled(self):
+        for enabled in ([], ["gps-raw"], ["gps-nmea", "3gpp-lac-ci"]):
+            commands = []
+            def respond(args, timeout=4):
+                commands.append(args)
+                if "--location-status" in args:
+                    return json.dumps({"modem": {"location": {"capabilities": ["gps-raw", "gps-nmea"], "enabled": enabled}}})
+                return self.fixture(args, timeout)
+            with patch.object(c, "run", side_effect=respond):
+                for _ in range(3):
+                    result = c.snapshot()
+                    self.assertEqual(result["gps"], "enabled" if enabled else "disabled")
+            self.assertFalse(self.actions)
+            self.assertFalse(any("--location-enable" in arg or "--location-disable" in arg for cmd in commands for arg in cmd))
+
+    def test_gps_disable_requires_confirmation(self):
+        with patch.object(c, "run") as run:
+            with self.assertRaisesRegex(c.Failure, "Confirm"):
+                c.action("gps-disable", MODEM)
+            run.assert_not_called()
+
+    def test_gps_disable_only_disables_gps_sources(self):
+        state = {"connected": True, "radio": True, "gps": "enabled", "modem": MODEM}
+        data = {"modem": {"location": {"capabilities": ["gps-raw", "gps-nmea", "3gpp-lac-ci"], "enabled": ["gps-nmea", "gps-raw", "3gpp-lac-ci"]}}}
+        with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run") as run:
+            c.action("gps-disable", MODEM, confirmed=True)
+            run.assert_called_once_with(["mmcli", "-m", MODEM, "--location-disable-gps-nmea", "--location-disable-gps-raw"], 20)
+
+    def test_gps_disable_rejects_stale_modem_and_preserves_other_sources(self):
+        state = {"connected": True, "radio": True, "gps": "enabled", "modem": MODEM}
+        data = {"modem": {"location": {"capabilities": ["gps-raw"], "enabled": ["3gpp-lac-ci"]}}}
+        with patch.object(c, "snapshot", return_value={**state, "modem": MODEM + "1"}), patch.object(c, "document") as doc, patch.object(c, "run") as run:
+            with self.assertRaisesRegex(c.Failure, "modem changed"):
+                c.action("gps-disable", MODEM, confirmed=True)
+            doc.assert_not_called(); run.assert_not_called()
+        with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run") as run:
+            c.action("gps-disable", MODEM, confirmed=True)
+            run.assert_not_called()
+
     def test_gps_enable_requires_connected_radio(self):
         for state in ({"connected": False, "radio": True}, {"connected": True, "radio": False},
                       {"connected": True, "radio": True, "gps": "enabled"},
                       {"connected": True, "radio": True, "gps": "unsupported"}):
-            with patch.object(c, "snapshot", return_value=state), patch.object(c, "run") as run:
-                c.action("gps-enable")
+            with patch.object(c, "snapshot", return_value={**state, "modem": MODEM}), patch.object(c, "run") as run:
+                c.action("gps-enable", MODEM, confirmed=True)
                 run.assert_not_called()
 
     def test_gps_enable_uses_supported_modes_and_preserves_other_sources(self):
         state = {"connected": True, "radio": True, "gps": "disabled", "modem": MODEM}
         data = {"modem": {"location": {"capabilities": ["gps-raw", "gps-nmea", "3gpp-lac-ci"], "enabled": ["3gpp-lac-ci"]}}}
         with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run") as run:
-            c.action("gps-enable")
+            c.action("gps-enable", MODEM, confirmed=True)
             run.assert_called_once_with(["mmcli", "-m", MODEM, "--location-enable-gps-nmea", "--location-enable-gps-raw"], 20)
 
     def test_gps_enable_failure_is_visible(self):
@@ -67,7 +142,7 @@ class BackendTests(unittest.TestCase):
         data = {"modem": {"location": {"capabilities": ["gps-raw"], "enabled": []}}}
         with patch.object(c, "snapshot", return_value=state), patch.object(c, "document", return_value=data), patch.object(c, "run", side_effect=c.Failure("permission denied")):
             with self.assertRaisesRegex(c.Failure, "GPS could not be enabled"):
-                c.action("gps-enable")
+                c.action("gps-enable", MODEM, confirmed=True)
 
     def test_nmcli_escaping(self):
         self.assertEqual(c.fields(r"name:SIM\: Tokyo\\test"), ["name", "SIM: Tokyo\\test"])
@@ -106,6 +181,38 @@ class BackendTests(unittest.TestCase):
     def test_no_modem(self):
         with patch.object(c, "run", side_effect=lambda args, timeout=4: '{"modem-list":[]}' if "-L" in args else self.fixture(args)):
             self.assertEqual(c.snapshot()["phase"], "no-modem")
+
+    def test_missing_radio_keeps_profiles_and_recovers(self):
+        for radio in ("enabled:missing", "disabled:missing"):
+            def respond(args, timeout=4):
+                if args[-1] == "radio":
+                    return radio
+                if "-L" in args:
+                    return '{"modem-list":[]}'
+                if args[-2:] == ["device", "status"]:
+                    return "wlan0:wifi:connected"
+                return self.fixture(args, timeout)
+            with patch.object(c, "run", side_effect=respond):
+                status = c.snapshot()
+            self.assertEqual(status["phase"], "no-modem")
+            self.assertEqual(status["error"], "")
+            self.assertEqual(status["radio"], radio.startswith("enabled:"))
+            self.assertFalse(status["hardware"])
+            self.assertFalse(status["present"])
+            self.assertEqual(len(status["profiles"]), 1)
+        with patch.object(c, "run", side_effect=self.fixture):
+            self.assertEqual(c.snapshot()["phase"], "connected")
+        self.assertEqual(self.actions, [])
+
+    def test_missing_radio_during_modem_discovery_is_not_blocked(self):
+        with patch.object(c, "run", side_effect=lambda args, timeout=4:
+                          "enabled:missing" if args[-1] == "radio" else self.fixture(args, timeout)):
+            self.assertEqual(c.snapshot()["phase"], "no-modem")
+
+    def test_invalid_radio_output_is_rejected(self):
+        for radio in ("", "enabled", "enabled:unknown", "missing:enabled", "enabled:enabled:extra"):
+            with patch.object(c, "run", return_value=radio):
+                self.assertEqual(c.snapshot()["phase"], "error")
 
     def test_bad_json(self):
         with patch.object(c, "run", side_effect=lambda args, timeout=4: "bad" if "-L" in args else self.fixture(args)):

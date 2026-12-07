@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 - 2026-12-07
+
+Status polling no longer enables modem GPS automatically.
+Add separate GPS enable and disable actions with explicit confirmation.
+Disable only GPS raw and NMEA sources and preserve other location sources.
+Refresh modem status after each GPS action so the button shows the current action.
+Remove automatic GPS retries and restoration.
+Handle NetworkManager's missing radio state without losing saved profiles from the panel.
+
 ## 1.2.0 - 2026-12-07
 
 Enable supported GPS modes automatically when mobile data connects.

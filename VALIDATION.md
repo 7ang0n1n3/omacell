@@ -120,3 +120,91 @@ The lint command used `/usr/lib/qt6/bin` on `PATH`.
 The installed clone contains the same widget patch as the source checkout.
 Live vertical appearance, popup placement, and Omarchy 4.5 runtime behavior remain untested.
 These results do not establish marketplace approval.
+
+## GPS consent fix
+
+Date: 2026-12-07. Source: `47c4b11` plus the GPS consent changes.
+This change replaces the automatic GPS behavior described under Version 1.2.0.
+Startup, timer, and manual status requests no longer enable location sources.
+The separate Enable modem GPS action asks for confirmation, with Cancel selected by default.
+Consent applies once to the selected modem. No automatic retry or restoration follows.
+
+| Test | Result |
+| --- | --- |
+| `./tests/run` | Pass: 34 Python tests and JavaScript model, service, and dialog tests |
+| GPS preservation tests | Pass for existing sources, a changed modem, and GPS enabled between status reads |
+| Production service handlers with inert adapters | Pass for startup refresh, repeated polling, consent, and no retry after success or failure |
+| Production dialog handlers with inert adapters | Pass for default Cancel, dismissal, stale modem selection, busy state, and one-time confirmation |
+| Qt 6.12.1 `qmllint` with the shell import mapping | Exit 0, zero errors, 35 warnings |
+| Official and portable plugin validation | Pass |
+| Portable advisory security scan | No findings; process capabilities still require manual review |
+| `python3 demo/screenshot.py --confirm-gps --out /tmp/omacell-gps-confirmation.png` | Pass; the dialog text and both buttons are visible |
+| Shell rescan and plugin listing | Pass; the installed plugin remains enabled |
+| Service status after reload | Pass; no service error, radio off, GPS disabled |
+
+The first service call during reload returned `Target not found.`
+The subsequent call succeeded after the service loaded.
+The installed plugin contains the updated runtime files.
+No live GPS enable request or radio change formed part of this test.
+Physical pointer and keyboard interaction with the confirmation remains untested.
+
+### Cached service recovery
+
+The shell retained old QML code after the rescan and plugin reload.
+The earlier service status result did not establish that the new code loaded.
+The old service sent `gps-enable` without a modem or confirmation payload.
+The updated helper waited for input from that stale caller until its timeout.
+
+The helper now rejects a missing modem before reading input.
+A regression test keeps stdin open and proves that this command exits without waiting.
+All 35 Python tests and the JavaScript tests pass. QML lint exits 0.
+
+After `omarchy restart shell`, the service reports the new `operation` field.
+The live result shows `busy: false`, an empty operation, and no error.
+Mobile data remains connected, and GPS remains disabled.
+The GPS confirmation opens from Enable modem GPS, not from the cellular radio switch.
+
+### Missing modem status
+
+NetworkManager returned `enabled:missing` after ModemManager removed the unresponsive modem.
+The parser now accepts `missing` as a hardware state and reports `no-modem`.
+The panel retains saved profiles and the requested radio state.
+It does not mislabel a missing modem as a hardware block.
+
+All 38 Python tests and the JavaScript tests pass.
+New tests cover missing hardware, retained profiles, recovery, and malformed radio output.
+Official plugin validation passes.
+The installed helper reports `no-modem`, one saved profile, and no parsing error.
+Device recovery remains separate from the parser fix.
+
+After administrator authentication, restarting ModemManager rediscovered the EM120R-GL.
+NetworkManager automatically reconnected the saved cellular profile. Wi-Fi remained connected.
+The modem reported only its existing `3gpp-lac-ci` location source as enabled.
+GPS raw and NMEA sources remained disabled.
+ModemManager still logged AT port timeouts during discovery, so long-term modem stability remains unproven.
+
+### EM120R-GL port workaround
+
+Repeated radio changes reproduced the failure after the service restart.
+Ten consecutive `wwan0at0` timeouts caused ModemManager to discard the modem.
+A local udev rule now excludes that AT port from ModemManager and retains the working MBIM interface.
+The rule matches only WWAN AT ports under PCI vendor `0x1eac`, device `0x1001`.
+
+The temporary rule is `/run/udev/rules.d/78-mm-em120r-ignore-at.rules`.
+The persistent copy is `/etc/udev/rules.d/78-mm-em120r-ignore-at.rules`.
+This machine workaround is not part of plugin installation.
+ModemManager documents the port exclusion tag in its [udev reference](https://freedesktop.org/software/ModemManager/doc/1.24.2/ModemManager/ModemManager-Common-udev-tags.html).
+
+Three sequential off/on cycles through the installed Omacell helper passed in 16 seconds.
+Each cycle waited for the modem to finish disabling before enabling it again.
+Each cycle reconnected without AT timeouts or modem removal.
+Wi-Fi remained connected. GPS raw and NMEA capabilities remained available but disabled.
+The final Omacell status was connected, idle, and free of errors.
+
+ModemManager cannot initialize SIM hot-swap monitoring without the excluded AT port.
+Duplicate bearer-disconnect warnings remain during radio shutdown, but the cycles complete.
+GPS activation, SIM hot-swap, reboot persistence, and long-term stability remain untested with this workaround.
+
+To undo the workaround, remove both rule copies as administrator.
+Reload udev rules and trigger a change event for the modem AT port.
+Restart ModemManager after the udev event completes.
