@@ -17,6 +17,8 @@ The panel shows the carrier, signal, network type, APN, IP address, DNS, and met
 It also shows modem details, interface traffic totals, and GPS enablement.
 GPS enablement does not indicate a satellite fix.
 The plugin does not collect coordinates.
+On the tested EM120R-GL modem, turning the cellular radio off also disables GPS.
+The plugin reports that state but does not automatically enable GPS again.
 
 The switch controls all cellular radios through NetworkManager.
 Turning the radio on lets NetworkManager activate profiles with automatic connection enabled.
