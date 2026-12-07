@@ -12,7 +12,7 @@ Item {
     property string operation: ""
     property bool pendingRefresh: false
     readonly property bool busy: proc.running
-    readonly property string helper: decodeURIComponent(Qt.resolvedUrl("cellular.py").toString().replace(/^file:\/\//, ""))
+    readonly property string helper: decodeURIComponent(Qt.resolvedUrl("omacell.py").toString().replace(/^file:\/\//, ""))
     function refresh() {
         if (busy) { pendingRefresh = true; return; }
         start("status", "");
@@ -61,7 +61,7 @@ Item {
         onTriggered: root.refresh()
     }
     IpcHandler {
-        target: "io.github.7ang0n1n3.cellular"
+        target: "io.github.7ang0n1n3.omacell"
         function refresh(): void { root.lastError = ""; root.refresh(); }
         function status(): string { return JSON.stringify({data: root.statusData, busy: root.busy, error: root.lastError}); }
         function radioOn(): bool { return root.start("radio-on", ""); }

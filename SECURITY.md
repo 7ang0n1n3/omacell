@@ -1,6 +1,6 @@
 # Security
 
-Cellular runs inside the unsandboxed Omarchy shell with the current user’s permissions.
+Omacell runs inside the unsandboxed Omarchy shell with the current user’s permissions.
 
 The shared service launches `timeout`, `python3`, `nmcli`, `mmcli`, and `ip`.
 It reads interface counters from `/sys/class/net`.

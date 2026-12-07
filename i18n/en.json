@@ -1,5 +1,5 @@
 {
-  "title": "Cellular",
+  "title": "Omacell",
   "working": "Working…",
   "state.loading": "Loading…",
   "state.ready": "Ready to connect",
@@ -16,7 +16,7 @@
   "state.missing-dependency": "Required tool missing",
   "help.no-modem": "The modem is unavailable. Refresh after you connect it or enable it in firmware.",
   "help.blocked": "The hardware radio is blocked. Turn off airplane mode or use the hardware switch.",
-  "help.locked": "Unlock the SIM before you connect. Cellular does not store PINs.",
+  "help.locked": "Unlock the SIM before you connect. Omacell does not store PINs.",
   "turnOn": "Turn cellular radio on",
   "turnOff": "Turn cellular radio off",
   "profiles": "Saved mobile connections",

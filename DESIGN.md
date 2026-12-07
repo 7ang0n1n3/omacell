@@ -1,8 +1,8 @@
-# Cellular
+# Omacell
 
 The plugin controls mobile data from a panel beside the Network widget.
 
-- ID: `io.github.7ang0n1n3.cellular`.
+- ID: `io.github.7ang0n1n3.omacell`.
 - Entry points: `BarWidget.qml` and `Service.qml`.
 - Each widget owns its panel and keyboard selection.
 - One service owns polling, command serialization, and status for all monitors.

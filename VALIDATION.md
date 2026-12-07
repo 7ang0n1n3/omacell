@@ -6,8 +6,8 @@ Implementation commit: `350b234`.
 | Test | Result |
 | --- | --- |
 | `./tests/run` | Pass: 18 Python tests, JavaScript model tests, fictional fixtures, and manifest validation |
-| Toolkit `validate_plugin.py --security cellular` | Pass with the expected process-execution review notice |
-| `omarchy plugin validate cellular` | Pass |
+| Toolkit `validate_plugin.py --security omacell` | Pass with the expected process-execution review notice |
+| `omarchy plugin validate omacell` | Pass |
 | Qt 6 `qmlformat --normalize` on both QML files | Pass: both files parse |
 | Installation from a committed local Git checkout | Pass |
 | Shared service status and panel IPC | Pass |
@@ -18,11 +18,11 @@ Implementation commit: `350b234`.
 | HTTPS request bound to `wwan0` | Pass: HTTP 200 |
 | Disable and enable configuration | Pass: enabled beside `omarchy.network` at completion |
 | GPS state after the radio test | Restored to enabled |
-| Shell log review | No Cellular QML errors. Quickshell logged its external-module-path warning. |
+| Shell log review | No Omacell QML errors. Quickshell logged its external-module-path warning. |
 | Visual preview | Blocked: both displays were off |
 
 The add and enable commands each reported an IPC timeout after they changed the configuration.
-Subsequent service calls and discovery confirmed that Cellular loaded and remained enabled.
+Subsequent service calls and discovery confirmed that Omacell loaded and remained enabled.
 
 The test did not wake the displays or start another desktop shell.
 Pointer behavior, popup appearance, vertical layout, and multi-monitor appearance still need visual inspection.
@@ -49,3 +49,12 @@ The test suite and both manifest validators passed after the release metadata ch
 
 The package is a local release candidate. Remote CI, public-repository availability, release tags, and marketplace approval remain pending.
 Vertical and multi-monitor interaction tests remain outside the recorded visual scope.
+
+## Project rename
+
+The unpublished project was renamed to Omacell on 2026-12-07.
+The source folder is `omacell`, and the plugin ID is `io.github.7ang0n1n3.omacell`.
+The helper is `omacell.py`, and the Python tests are in `tests/test_omacell.py`.
+The initial release version remains 1.0.0.
+The renamed test suite and official manifest validation passed.
+The preview was regenerated from fictional data with the Omacell title.

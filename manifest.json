@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.7ang0n1n3.cellular",
-  "name": "Cellular",
+  "id": "io.github.7ang0n1n3.omacell",
+  "name": "Omacell",
   "version": "1.0.0",
   "author": "7ang0n1n3",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "service": "Service.qml"
   },
   "barWidget": {
-    "displayName": "Cellular",
+    "displayName": "Omacell",
     "description": "Mobile data controls and modem details",
     "category": "Network",
     "allowMultiple": false,

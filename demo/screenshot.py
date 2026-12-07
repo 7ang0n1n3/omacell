@@ -18,7 +18,7 @@ def main():
     desktop = [row.split()[0] for row in sessions if "seat0" in row.split()]
     if len(desktop) != 1 or subprocess.check_output(["loginctl", "show-session", desktop[0], "-p", "LockedHint", "--value"], text=True).strip() != "no":
         raise RuntimeError("Unlock the desktop before the preview.")
-    with tempfile.TemporaryDirectory(prefix="cellular-preview-", dir=os.environ.get("XDG_RUNTIME_DIR")) as work:
+    with tempfile.TemporaryDirectory(prefix="omacell-preview-", dir=os.environ.get("XDG_RUNTIME_DIR")) as work:
         folder = Path(work) / "plugin"
         shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(".git", "__pycache__", "preview.png"))
         fixture = json.loads((ROOT / "demo/fixtures/example.json").read_text())

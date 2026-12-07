@@ -8,8 +8,8 @@ import "Model.js" as Model
 
 Panel {
     id: root
-    moduleName: "io.github.7ang0n1n3.cellular"
-    ipcTarget: "io.github.7ang0n1n3.cellular.panel"
+    moduleName: "io.github.7ang0n1n3.omacell"
+    ipcTarget: "io.github.7ang0n1n3.omacell.panel"
     property var shell: null
     property var service: null
     // Preview input never starts a process or changes the real radio.

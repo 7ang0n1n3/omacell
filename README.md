@@ -1,9 +1,9 @@
-# Cellular
+# Omacell
 
-Cellular adds a mobile radio switch and connection details to the Omarchy bar.
+Omacell adds a mobile radio switch and connection details to the Omarchy bar.
 Its panel uses the same controls as the Network panel.
 
-![Cellular panel with fictional SIM data](preview.png)
+![Omacell panel with fictional SIM data](preview.png)
 
 ## Controls
 
@@ -51,7 +51,7 @@ Permission failures appear in the panel. The plugin does not request administrat
 After the public repository is available, run:
 
 ```bash
-omarchy plugin add https://github.com/7ang0n1n3/cellular --enable
+omarchy plugin add https://github.com/7ang0n1n3/omacell --enable
 ```
 
 The repository URL is proposed for publication. It is not live yet.
@@ -62,7 +62,7 @@ From a committed checkout, run:
 
 ```bash
 omarchy plugin add "$PWD" --enable --yes
-omarchy bar move io.github.7ang0n1n3.cellular --after omarchy.network
+omarchy bar move io.github.7ang0n1n3.omacell --after omarchy.network
 ```
 
 Omarchy clones the checkout into its plugin directory.
@@ -74,13 +74,13 @@ This repository is local. No public download URL is available.
 After you commit source changes, update the installed clone:
 
 ```bash
-omarchy plugin update io.github.7ang0n1n3.cellular --yes
+omarchy plugin update io.github.7ang0n1n3.omacell --yes
 ```
 
 To remove the plugin, run:
 
 ```bash
-omarchy plugin remove io.github.7ang0n1n3.cellular
+omarchy plugin remove io.github.7ang0n1n3.omacell
 ```
 
 Removal stops status polling and removes the widget.
@@ -94,7 +94,7 @@ Opening the panel or completing an action requests a fresh reading.
 Commands run one at a time with timeouts and bounded output.
 The service makes no internet requests.
 
-The `io.github.7ang0n1n3.cellular` IPC target supports these methods:
+The `io.github.7ang0n1n3.omacell` IPC target supports these methods:
 
 | Method | Result |
 | --- | --- |
@@ -106,7 +106,7 @@ The `io.github.7ang0n1n3.cellular` IPC target supports these methods:
 | `disconnectProfile UUID` | Accept or reject a saved GSM profile request |
 
 An accepted action is asynchronous. Read `status` for its result.
-The `io.github.7ang0n1n3.cellular.panel` target supports `open`, `close`, and `toggle`.
+The `io.github.7ang0n1n3.omacell.panel` target supports `open`, `close`, and `toggle`.
 
 ## Development
 
@@ -138,7 +138,7 @@ MIT. Copyright 2026 tangonine.
 
 ## Support
 
-After publication, report reproducible problems at https://github.com/7ang0n1n3/cellular/issues.
+After publication, report reproducible problems at https://github.com/7ang0n1n3/omacell/issues.
 Include the Omarchy version, modem model, and steps that cause the problem.
 Remove phone numbers, SIM identifiers, coordinates, passwords, and private addresses from reports.
 See `SECURITY.md` for the security reporting process.

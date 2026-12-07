@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("cellular", ROOT / "cellular.py")
+spec = importlib.util.spec_from_file_location("omacell", ROOT / "omacell.py")
 c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 SIM = "11111111-2222-3333-4444-555555555555"

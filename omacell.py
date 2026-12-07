@@ -34,7 +34,7 @@ def run(args, timeout=4):
             result = subprocess.run(args, stdout=out, stderr=err, timeout=timeout,
                                     env={**os.environ, "LC_ALL": "C"}, check=False)
         except FileNotFoundError:
-            raise Failure(f"Install {args[0]} to use Cellular.", "missing-dependency")
+            raise Failure(f"Install {args[0]} to use Omacell.", "missing-dependency")
         except subprocess.TimeoutExpired:
             raise Failure(f"{args[0]} did not respond in time.", "timeout")
         out.seek(0)
