@@ -47,9 +47,9 @@ Qt 6 `qmllint` exited 0 for both QML files after a temporary import root mapped 
 Warnings remain for dynamic Omarchy properties, delegate access, and JavaScript variable scope.
 The test suite and both manifest validators passed after the release metadata changes.
 
-The public repository is https://github.com/7ang0n1n3/omacell.
+The public repository is https://github.tangonine.net/OMARCHY/omacell.
 Release tags and marketplace approval remain pending.
-GitHub Actions records remote CI results for each pushed commit.
+The repository includes a GitHub Actions workflow. CI support on the new host is not yet tested.
 Vertical and multi-monitor interaction tests remain outside the recorded visual scope.
 
 ## Project rename
